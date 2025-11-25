@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Character Card</title>
+    <link rel="stylesheet" href="static/wAIfu_tts_styles.css">
+</head>
+<body class="character-card-page"> <!-- Add class for character card page -->
+    <div class="character-info">
+        <h1>Enter Character Card Information</h1>
+        <form method="POST" action="{{ url_for('character_card') }}">
+            <label for="name">Name</label><br>
+            <input type="text" id="name" name="name" class="single-line-textbox"><br><br> <!-- Single line for Name -->
+            
+            <label for="personality">Personality</label><br>
+            <textarea id="personality" name="personality" rows="5" cols="50" class="large-textbox"></textarea><br><br> <!-- Larger Personality textbox -->
+            
+            <div class="side-by-side-column">
+                <div id="likes-container">
+                    <label for="likes">Likes</label>
+                    <input type="text" id="likes" name="likes" class="half-width-textbox"><br><br>
+                </div>
+                <div id="dislikes-container">
+                    <label for="dislikes">Dislikes</label>
+                    <input type="text" id="dislikes" name="dislikes" class="half-width-textbox"><br><br>
+                </div>
+            </div>
+
+            <label for="example_dialogue">Example Dialogue (format as #{character})</label><br>
+            <textarea id="example_dialogue" name="example_dialogue" rows="10" cols="50" class="large-textbox"></textarea><br><br>
+            
+            <label for="scenario">Scenario</label><br>
+            <textarea id="scenario" name="scenario" rows="5" cols="50" class="large-textbox"></textarea><br><br> <!-- Larger textboxes for the rest -->
+            
+            <label for="model_instructions">Instructions</label><br>
+            <textarea id="model_instructions" name="model_instructions" rows="5" cols="50" class="large-textbox"></textarea><br><br>
+            
+            <button type="submit" class="submit-button">Submit</button>
+        </form>
+    </div>
+    <div class="character-fluff">
+        <p>test</p>
+    </div>
+</body>
+</html>

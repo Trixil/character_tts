@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Conversation with {{ character_data['Name'] }} test</title>
+    <link rel="stylesheet" href="static/wAIfu_tts_styles.css">
+</head>
+<body>
+    <div class="convo-page">
+        <div class="convo-leftbar-hover-container">
+            <div class="convo-leftbar-hover-trigger"></div>
+            <div class="convo-leftbar">
+                <img class="convo-leftbar-title" src="static/images/logo.png" alt="wAIfu_tts">
+                <div class="character-list">
+                    {% for card in character_cards %}
+                    <div class="character-item" onclick="selectCharacter('{{ card }}')">
+                        <img src="{{ character_imgs[card] }}" alt="{{ card }} image">
+                        <p>{{ card }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <form id="character-form" method="POST" action="{{ url_for('start_conversation') }}">
+                    <input type="hidden" id="selected_card" name="selected_card" value="">
+                </form>
+                
+                <script>
+                    function selectCharacter(cardName) {
+                        document.getElementById('selected_card').value = cardName;
+                        document.getElementById('character-form').submit();
+                    }
+                </script>
+            </div>
+        </div>
+        <div class="convo">
+            <div class="convo-header">
+                <img src="{{character_data['Image']}}" alt="{{character_data['Name']}}">
+                <p>{{character_data['Name']}}</p>
+            </div>
+            <hr>
+            <script>
+                window.onload = function() {
+                    // Define the URL to which the data will be sent
+                    const url = 'http://127.0.0.1:5000/conversation';
+
+                    // Send the data using fetch and POST method
+                    fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ selected_card: "{{character_data['Name']}}" })
+                    })
+                    .then(data => {
+                        console.log('Success:', data);
+                    })
+                    .catch((error) => {
+                        console.error('Error:', error);
+                    });
+                };
+            </script>
+
+            <!-- Add this div to display the conversation -->
+            <div id="conversation-log">
+
+                <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+                <script>
+                    var socket = io.connect('http://' + document.domain + ':' + location.port);
+                    const characterImage = "{{ character_data['Image'] }}";
+                    const characterName = "{{ character_data['Name'] }}";
+                    const userImage = "static/images/user.png";
+                
+                    // Listen for 'update_conversation' event from the server
+                    socket.on('update_conversation', function (data) {
+                        const conversationLog = document.getElementById('conversation-log');
+                
+                        // Create the HTML for the new message
+                        let newMessage = '';
+                
+                        if (data.role === 'user') {
+                            newMessage = `
+                                <div class="character-output">
+                                    <div class="character-info">
+                                        <img src="${userImage}" alt="User" id="char_image" style="width: 50px; height: auto;">
+                                    </div>
+                                    <div class="character-convo">
+                                        <strong id="char_convo_name">User</strong>
+                                        <p id="char_convo_message">${data.content}</p>
+                                    </div>
+                                </div>
+                                <hr>`;
+                        } else if (data.role === 'assistant') {
+                            newMessage = `
+                                <div class="character-output">
+                                    <div class="character-info">
+                                        <img src="${characterImage}" alt="${characterName}" id="char_image" style="width: 50px; height: auto;">
+                                    </div>
+                                    <div class="character-convo">
+                                        <strong id="char_convo_name">${characterName}</strong>
+                                        <p id="char_convo_message">${data.content}</p>
+                                    </div>
+                                </div>
+                                <hr>`;
+                        }
+                
+                        // Append the new message to the conversation log
+                        conversationLog.innerHTML += newMessage;
+                
+                        // Automatically scroll to the bottom of the conversation log
+                        conversationLog.scrollTop = conversationLog.scrollHeight;
+                    });
+                </script>
+                </div>
+                
+                <div class="convo-user-input">
+                    <button id="mic-button">🎤</button> <!-- Mic button added here -->
+                    <form id="user-input-form">
+                        <input type="text" id="user-message" name="user_message" placeholder="Type your message here..." required>
+                    </form>
+                </div>
+                <script type="text/javascript">
+                    var socket = io.connect('http://' + document.domain + ':' + location.port);
+                    document.addEventListener('DOMContentLoaded', function () {
+                        
+                        var micButton = document.getElementById('mic-button');
+
+                        micButton.addEventListener('click', function () {
+                            // Emit event to start the conversation
+                            socket.emit('conversation_io');
+                        });
+
+                        // Change mic button to orange during ambient noise adjustment
+                        socket.on('mic_ambient', function () {
+                            micButton.style.backgroundColor = 'orange';
+                        });
+
+                        // Change mic button to green when listening starts
+                        socket.on('mic_started', function () {
+                            micButton.style.backgroundColor = 'green';
+                        });
+
+                        // Change mic button back to dark grey when listening stops
+                        socket.on('mic_processing', function () {
+                            micButton.style.backgroundColor = white;
+                        });
+                        // Change mic button back to dark grey when listening stops
+                        socket.on('mic_stopped', function () {
+                            micButton.style.backgroundColor = '#2d2d2d';
+                        });
+                    });
+
+                    // Assuming socket.io is already connected and available as `socket`
+                    document.getElementById('user-input-form').addEventListener('submit', function(event) {
+                        event.preventDefault();  // Prevent the form from submitting normally (and reloading the page)
+
+                        const userInput = document.getElementById('user-message').value;
+
+                        // Emit the conversation_io event with the user message via WebSocket
+                        socket.emit('conversation_io', { user_message: userInput });
+
+                        // Clear the input field
+                        document.getElementById('user-message').value = '';
+                    });
+                </script>
+        </div>
+        <div class="convo-rightbar-hover-container">
+            <div class="convo-rightbar-hover-trigger"></div>
+            <div class="convo-rightbar">
+                <p>test</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

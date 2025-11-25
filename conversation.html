@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Conversation with {{ character_data['Name'] }}</title>
+</head>
+<body>
+    <h1>Conversation with {{ character_data['Name'] }}</h1>
+    <p>Speak into the microphone to interact with the chatbot.</p>
+    <form method="POST" action="{{ url_for('conversation') }}">
+        <input type="hidden" name="character_data" value="{{ character_data }}">
+        <button type="submit">Start Listening</button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chatbot Interface</title>
+    <link rel="stylesheet" href="static/wAIfu_tts_styles.css">
+</head>
+<body id="index-page">
+    <img src="static/images/logo.png" id="index-logo">
+    <!--<button onclick="window.location.href='/character_card'">Create New Character Card</button>-->    
+    <form method="POST" action="{{ url_for('start_conversation') }}">
+
+        <div id="character-cards-container">
+            {% for card in character_cards %}
+                <div class="character-card" onclick="selectCharacter('{{ card }}')"> <!-- Add onclick handler -->
+                    <div class="character-card-wrapper">
+                        <img src="{{ character_imgs[card] }}" alt="{{ card }} image">
+                    </div>
+                    <div class="character-name-box">
+                        <div class="character-card-name">{{ card }}</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </form>
+    <form id="character-form" method="POST" action="{{ url_for('start_conversation') }}">
+        <input type="hidden" id="selected_card" name="selected_card" value="">
+    </form>
+
+    <script>
+        function selectCharacter(cardName) {
+            document.getElementById('selected_card').value = cardName;
+            document.getElementById('character-form').submit();
+        }
+    </script>
+
+    <!-- Create Character Button -->
+    <div id="create-character-container">
+        <a href="{{ url_for('character_card') }}" id="create-character-button">
+            <img src="static/images/chaika.png" alt="Create Character">
+            <div id="create-character-caption">Create Character</div>
+        </a>
+    </div>
+</body>
+</html>
